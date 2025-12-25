@@ -47,6 +47,7 @@
             android:layout_height="wrap_content">
             <ImageView
                 android:scaleType="fitXY"
+                android:id="@+id/productImage"
                 android:layout_margin="@dimen/_10sdp"
                 android:src="@drawable/trophy_demo"
                 android:layout_width="@dimen/_130sdp"
@@ -69,6 +70,7 @@
                 <TextView
                     android:textColor="@color/white2"
                     android:textSize="@dimen/_10sdp"
+                    android:id="@+id/prize"
                     android:fontFamily="@font/poppins_light"
                     android:text="Price : A 6880 TK , B 5900 Tk"
                     android:layout_width="match_parent"
@@ -80,6 +82,7 @@
                     android:textSize="@dimen/_10sdp"
                     android:fontFamily="@font/poppins_bold"
                     android:text="Stock : In Stock"
+                    android:id="@+id/stock"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content">
 
@@ -99,6 +102,7 @@
                     android:text="Chat With Us"
                     android:textAllCaps="false"
                     android:textColor="@color/white"
+                    android:id="@+id/contackWithUs"
 
                     android:fontFamily="@font/poppins_bold"
                     android:textSize="@dimen/_10sdp"
@@ -115,6 +119,7 @@
                     android:textColor="@color/white"
                     android:fontFamily="@font/poppins_bold"
                     android:textSize="@dimen/_10sdp"
+                    android:id="@+id/sendDeails"
                     android:background="@drawable/button_background"
                     android:layout_width="match_parent"
                     android:layout_height="@dimen/_32sdp">

@@ -1,66 +1,77 @@
 package com.example.shilpigifts.mainfragments;
 
+import static android.content.Context.MODE_PRIVATE;
+
+import android.content.SharedPreferences;
 import android.os.Bundle;
 
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
+import com.example.shilpigifts.Contact;
+import com.example.shilpigifts.ContactAdapter;
 import com.example.shilpigifts.R;
 
-/**
- * A simple {@link Fragment} subclass.
- * Use the {@link ContactUsFragment#newInstance} factory method to
- * create an instance of this fragment.
- */
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.ArrayList;
+import java.util.List;
+
+
 public class ContactUsFragment extends Fragment {
 
-    // TODO: Rename parameter arguments, choose names that match
-    // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-    private static final String ARG_PARAM1 = "param1";
-    private static final String ARG_PARAM2 = "param2";
-
-    // TODO: Rename and change types of parameters
-    private String mParam1;
-    private String mParam2;
-
-    public ContactUsFragment() {
-        // Required empty public constructor
-    }
-
-    /**
-     * Use this factory method to create a new instance of
-     * this fragment using the provided parameters.
-     *
-     * @param param1 Parameter 1.
-     * @param param2 Parameter 2.
-     * @return A new instance of fragment ContactUsFragment.
-     */
-    // TODO: Rename and change types and number of parameters
-    public static ContactUsFragment newInstance(String param1, String param2) {
-        ContactUsFragment fragment = new ContactUsFragment();
-        Bundle args = new Bundle();
-        args.putString(ARG_PARAM1, param1);
-        args.putString(ARG_PARAM2, param2);
-        fragment.setArguments(args);
-        return fragment;
-    }
-
-    @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        if (getArguments() != null) {
-            mParam1 = getArguments().getString(ARG_PARAM1);
-            mParam2 = getArguments().getString(ARG_PARAM2);
-        }
-    }
+    private RecyclerView cantack;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_contact_us, container, false);
+
+        View view=inflater.inflate(R.layout.fragment_contact_us, container, false);
+        cantack=view.findViewById(R.id.cantack);
+        cantack.setLayoutManager(new LinearLayoutManager(getContext(), LinearLayoutManager.VERTICAL, false));
+
+        parseDara();
+
+
+        return view;
+    }
+
+    private void parseDara() {
+    try {
+        SharedPreferences preferences=getActivity().getSharedPreferences("USER_DATA", MODE_PRIVATE);
+
+        String contackData= preferences.getString("contack", "{}");
+
+        List<Contact>list=new ArrayList<>();
+        JSONArray contackObj=new JSONArray(contackData);
+        for (int i=0;i<contackObj.length();i++) {
+            JSONObject contact = contackObj.getJSONObject(i);
+            Contact contactmodel=new Contact(contact.getString("id"),
+                    contact.getString("name"),
+                    contact.getString("number"),
+                    contact.getString("image_url"),
+                    contact.getString("podobi")
+                    );
+            list.add(contactmodel);
+
+
+        }
+
+        ContactAdapter adapter=new ContactAdapter(getActivity(),list);
+        cantack.setAdapter(adapter);
+
+
+
+    }catch (Exception e){
+
+    }
+
     }
 }

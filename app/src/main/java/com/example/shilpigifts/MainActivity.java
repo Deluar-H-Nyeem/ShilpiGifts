@@ -1,8 +1,17 @@
 package com.example.shilpigifts;
 
+import android.app.AlertDialog;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.MenuItem;
+import android.view.View;
+import android.widget.Button;
 import android.widget.ImageView;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -16,6 +25,19 @@ import com.example.shilpigifts.mainfragments.HomeFragment;
 import com.example.shilpigifts.mainfragments.PrivacyPolicyFragment;
 import com.example.shilpigifts.mainfragments.ShareAppFragment;
 import com.google.android.material.navigation.NavigationView;
+
+import org.json.JSONObject;
+
+import java.io.IOException;
+
+import okhttp3.Call;
+import okhttp3.Callback;
+import okhttp3.MediaType;
+import okhttp3.MultipartBody;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.RequestBody;
+import okhttp3.Response;
 
 public class MainActivity extends AppCompatActivity
         implements NavigationView.OnNavigationItemSelectedListener {
@@ -49,8 +71,113 @@ public class MainActivity extends AppCompatActivity
         });
 
         navigationView.setNavigationItemSelectedListener(this);
+
+        SharedPreferences prefs = getSharedPreferences("USER", MODE_PRIVATE);
+
+        if (prefs.getBoolean("isLogin", false)) {
+            int userId = prefs.getInt("id", 0);
+            String username = prefs.getString("username", "");
+            get_user_data(userId);
+
+        }
     }
 
+    private void get_user_data(int userId) {
+
+
+
+        OkHttpClient client = new OkHttpClient();
+
+        // 🔥 Prepare request body
+        RequestBody body = new MultipartBody.Builder()
+                .setType(MultipartBody.FORM)
+                .addFormDataPart("id", String.valueOf(userId))
+                .build();
+
+        Request request = new Request.Builder()
+                .url("https://shilpigifts.com/app/api-v1/userdata.php")
+                .post(body)
+                .build();
+
+        // 🔥 Async call
+        client.newCall(request).enqueue(new Callback() {
+
+            @Override
+            public void onFailure(Call call, IOException e) {
+                runOnUiThread(() -> {
+
+                    Toast.makeText(MainActivity.this, "Network Error: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                });
+            }
+
+            @Override
+            public void onResponse(Call call, Response response) throws IOException {
+                String res = response.body().string();
+
+                runOnUiThread(() -> {
+
+                    try {
+                        JSONObject json = new JSONObject(res);
+
+                        if (json.getBoolean("status")) {
+
+                            JSONObject user = json.getJSONObject("user");
+
+                            // 🔥 Save data in SharedPreferences
+                            SharedPreferences prefs = getSharedPreferences("USER_DATA", MODE_PRIVATE);
+                            SharedPreferences.Editor editor = prefs.edit();
+
+                            editor.putInt("id", user.getInt("id"));
+                            editor.putString("name", user.getString("name"));
+                            editor.putString("username", user.getString("username"));
+                            editor.putString("number", user.getString("number"));
+                            editor.putString("location", user.getString("location"));
+                            editor.putString("status", user.getString("status"));
+                            editor.putString("meta", user.getJSONObject("meta").toString());
+
+                            // Save other data as JSON strings
+                            editor.putString("products", json.getJSONArray("products").toString());
+                            editor.putString("settings", json.getJSONObject("settings").toString());
+                            editor.putString("contacts", json.getJSONArray("contacts").toString());
+
+                            editor.apply();
+
+                            Toast.makeText(MainActivity.this, "User data fetched", Toast.LENGTH_SHORT).show();
+
+                        } else {
+                            showAlertDialog("Error", json.getString("message"));
+                        }
+
+                    } catch (Exception e) {
+                        showAlertDialog("Error", "Invalid server response");
+                    }
+                });
+            }
+        });
+    }
+
+
+    private void showAlertDialog(String title, String message) {
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(MainActivity.this);
+        View view = getLayoutInflater().inflate(R.layout.dialog_alert, null);
+        builder.setView(view);
+
+        TextView txtTitle = view.findViewById(R.id.txtTitle);
+        TextView txtMessage = view.findViewById(R.id.txtMessage);
+        Button btnOk = view.findViewById(R.id.btnOk);
+
+        txtTitle.setText(title);
+        txtMessage.setText(message);
+
+        AlertDialog dialog = builder.create();
+        dialog.setCancelable(false);
+        dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+
+        btnOk.setOnClickListener(v -> dialog.dismiss());
+
+        dialog.show();
+    }
     private void loadFragment(Fragment fragment) {
         getSupportFragmentManager()
                 .beginTransaction()
@@ -67,14 +194,34 @@ public class MainActivity extends AppCompatActivity
             loadFragment(new HomeFragment());
         }
         else if (id == R.id.nav_contact_us) {
-            Toast.makeText(this, "Contact Us clicked", Toast.LENGTH_SHORT).show();
+
             loadFragment(new ContactUsFragment());
         }else if (id == R.id.nav_share_app) {
-            Toast.makeText(this, "Share App", Toast.LENGTH_SHORT).show();
+            String appLink = "https://play.google.com/store/apps/details?id=" + MainActivity.this.getPackageName();
+
+            Intent shareIntent = new Intent(Intent.ACTION_SEND);
+            shareIntent.setType("text/plain");
+            shareIntent.putExtra(Intent.EXTRA_SUBJECT, "Download this app");
+            shareIntent.putExtra(Intent.EXTRA_TEXT,
+                    "Check out this amazing app:\n" + appLink);
+
+            startActivity(
+                    Intent.createChooser(shareIntent, "Share app via")
+            );
         }
         else if (id == R.id.nav_privacy) {
-            Toast.makeText(this, "Privacy Policy", Toast.LENGTH_SHORT).show();
+
             loadFragment(new PrivacyPolicyFragment());
+        } else if (id == R.id.nav_logout) {
+
+            SharedPreferences prefs = getSharedPreferences("USER", MODE_PRIVATE);
+            SharedPreferences.Editor editor = prefs.edit();
+            editor.putBoolean("isLogin", false);
+            editor.apply();
+            Intent intent = new Intent(MainActivity.this, SignIn.class);
+            startActivity(intent);
+            finish();
+            Toast.makeText(this, "Logout Successfully", Toast.LENGTH_SHORT).show();
         }
 
         drawerLayout.closeDrawer(GravityCompat.START);
