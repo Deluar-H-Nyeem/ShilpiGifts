@@ -142,6 +142,8 @@ public class MainActivity extends AppCompatActivity
 
                             editor.apply();
 
+                            loadFragment(new HomeFragment());
+                            navigationView.setCheckedItem(R.id.nav_home);
                             Toast.makeText(MainActivity.this, "User data fetched", Toast.LENGTH_SHORT).show();
 
                         } else {
