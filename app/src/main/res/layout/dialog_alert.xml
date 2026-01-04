@@ -1,35 +1,66 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:padding="20dp"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    app:cardCornerRadius="@dimen/_15sdp"
+    android:backgroundTint="@color/white"
+    app:cardElevation="0dp"
+    android:layout_margin="@dimen/_5sdp"
     android:background="@drawable/dialog_bg">
-
-    <TextView
-        android:id="@+id/txtTitle"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Alert"
-        android:textSize="18sp"
-        android:textStyle="bold"
-        android:textColor="#000" />
-
-    <TextView
-        android:id="@+id/txtMessage"
+    <LinearLayout
+        android:padding="@dimen/_15sdp"
+        android:gravity="center"
+        android:orientation="vertical"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:text="Message"
-        android:textSize="15sp"
-        android:textColor="#555" />
+        android:layout_height="wrap_content">
 
-    <Button
-        android:id="@+id/btnOk"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="OK"
-        android:textColor="@color/white"
-        android:layout_marginTop="20dp" />
+        <LinearLayout
+            android:gravity="center"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content">
+            <ImageView
+                android:src="@drawable/notice"
+                android:layout_width="@dimen/_20sdp"
+                android:layout_height="@dimen/_20sdp">
 
-</LinearLayout>
+            </ImageView>
+            <TextView
+                android:layout_marginLeft="@dimen/_5sdp"
+                android:id="@+id/txtTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Notice"
+                android:fontFamily="@font/poppins_medium"
+                android:textSize="@dimen/_12sdp"
+                android:textColor="#000" />
+        </LinearLayout>
+
+
+        <TextView
+            android:id="@+id/txtMessage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+         android:layout_marginVertical="@dimen/_20sdp"
+            android:text="Message"
+
+            android:fontFamily="@font/poppins_light"
+            android:textSize="@dimen/_10sdp"
+            android:textColor="@color/dark_blue" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnOk"
+            android:background="@drawable/button_background"
+            android:layout_width="match_parent"
+            android:textSize="@dimen/_10sdp"
+            android:fontFamily="@font/poppins_medium"
+            android:textAllCaps="false"
+            android:layout_height="@dimen/_32sdp"
+            android:text="OK"
+            android:textColor="@color/white"
+         />
+    </LinearLayout>
+
+
+
+</androidx.cardview.widget.CardView>

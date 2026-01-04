@@ -129,7 +129,7 @@
                 </EditText>
                 <EditText
                     android:layout_marginTop="@dimen/_5sdp"
-                    android:drawableTint="@color/light_green"
+
                     android:hint="Upload your photo"
                     android:fontFamily="@font/poppins"
                     android:textSize="@dimen/_10sdp"
