@@ -20,6 +20,7 @@ import androidx.core.view.GravityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
 
+import com.bumptech.glide.Glide;
 import com.example.shilpigifts.mainfragments.ContactUsFragment;
 import com.example.shilpigifts.mainfragments.HomeFragment;
 import com.example.shilpigifts.mainfragments.PrivacyPolicyFragment;
@@ -45,7 +46,8 @@ public class MainActivity extends AppCompatActivity
     DrawerLayout drawerLayout;
     NavigationView navigationView;
     ImageView menu;
-
+    TextView userName,userPhone;
+    ImageView profileImage;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -56,10 +58,10 @@ public class MainActivity extends AppCompatActivity
         menu = findViewById(R.id.menu);
 
         // Default fragment (Home)
-        if (savedInstanceState == null) {
-            loadFragment(new HomeFragment());
-            navigationView.setCheckedItem(R.id.nav_home);
-        }
+//        if (savedInstanceState == null) {
+//            loadFragment(new HomeFragment());
+//            navigationView.setCheckedItem(R.id.nav_home);
+//        }
 
         // Menu click opens drawer
         menu.setOnClickListener(v -> {
@@ -69,6 +71,14 @@ public class MainActivity extends AppCompatActivity
                 drawerLayout.openDrawer(GravityCompat.START);
             }
         });
+        View headerView = navigationView.getHeaderView(0);
+
+
+         userName = headerView.findViewById(R.id.user_name);
+         userPhone = headerView.findViewById(R.id.user_email);
+         profileImage = headerView.findViewById(R.id.profile_image);
+
+
 
         navigationView.setNavigationItemSelectedListener(this);
 
@@ -80,6 +90,8 @@ public class MainActivity extends AppCompatActivity
             get_user_data(userId);
 
         }
+
+
     }
 
     private void get_user_data(int userId) {
@@ -95,7 +107,7 @@ public class MainActivity extends AppCompatActivity
                 .build();
 
         Request request = new Request.Builder()
-                .url("https://shilpigifts.com/app/api-v1/userdata.php")
+                .url("https://greentechexim.com/app/api-v1/userdata.php")
                 .post(body)
                 .build();
 
@@ -141,6 +153,28 @@ public class MainActivity extends AppCompatActivity
                             editor.putString("contacts", json.getJSONArray("contacts").toString());
 
                             editor.apply();
+
+
+                            try {
+                                JSONObject meta = new JSONObject(user.getJSONObject("meta").toString());
+
+                                String name = meta.optString("name", "");
+                                String phone = meta.optString("number", "");
+                                String imageUrl = meta.optString("image_url", "");
+
+                                userName.setText(name);
+                                userPhone.setText(phone);
+
+                                if (!imageUrl.isEmpty()) {
+                                    Glide.with(MainActivity.this)
+                                            .load(imageUrl)
+                                            .placeholder(R.drawable.splash_logo)
+                                            .into(profileImage);
+                                }
+
+                            } catch (Exception e) {
+                                e.printStackTrace();
+                            }
 
                             loadFragment(new HomeFragment());
                             navigationView.setCheckedItem(R.id.nav_home);

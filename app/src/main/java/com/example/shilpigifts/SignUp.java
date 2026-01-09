@@ -11,7 +11,9 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.MediaStore;
+import android.provider.Settings;
 import android.text.TextUtils;
+import android.util.Log;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -215,9 +217,18 @@ public class SignUp extends AppCompatActivity {
     private void sendDataToServer(String name, String phone, String shop,
                                   String area, String pass, String imagePath) {
 
-        String URL = "https://shilpigifts.com/app/api-v1/regstation.php";
+        // Server URL
+        String URL = "https://greentechexim.com/app/api-v1/regstation.php";
 
-        progressDialog = new ProgressDialog(SignUp.this);
+        // Check if image file exists
+        File imageFile = new File(imagePath);
+        if (!imageFile.exists()) {
+            Toast.makeText(this, "Image file not found!", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        // Show ProgressDialog
+        ProgressDialog progressDialog = new ProgressDialog(SignUp.this);
         progressDialog.setProgressStyle(ProgressDialog.STYLE_HORIZONTAL);
         progressDialog.setTitle("Uploading");
         progressDialog.setMessage("Please wait...");
@@ -225,17 +236,21 @@ public class SignUp extends AppCompatActivity {
         progressDialog.setMax(100);
         progressDialog.show();
 
+        // OkHttpClient with timeout and retry
         OkHttpClient client = new OkHttpClient.Builder()
+                .connectTimeout(60, java.util.concurrent.TimeUnit.SECONDS)
+                .writeTimeout(60, java.util.concurrent.TimeUnit.SECONDS)
+                .readTimeout(60, java.util.concurrent.TimeUnit.SECONDS)
                 .retryOnConnectionFailure(true)
                 .build();
 
-        File imageFile = new File(imagePath);
+        // Custom ProgressRequestBody for image
+        ProgressRequestBody imageBody = new ProgressRequestBody(imageFile, percentage ->
+                runOnUiThread(() -> progressDialog.setProgress(percentage))
+        );
+        String deviceId = Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID);
 
-        ProgressRequestBody imageBody =
-                new ProgressRequestBody(imageFile, percentage ->
-                        runOnUiThread(() -> progressDialog.setProgress(percentage))
-                );
-
+        // Multipart request
         MultipartBody requestBody = new MultipartBody.Builder()
                 .setType(MultipartBody.FORM)
                 .addFormDataPart("name", name)
@@ -244,16 +259,18 @@ public class SignUp extends AppCompatActivity {
                 .addFormDataPart("password", pass)
                 .addFormDataPart("location", area)
                 .addFormDataPart("status", "pending")
+                .addFormDataPart("device_id", deviceId)
                 .addFormDataPart("image", imageFile.getName(), imageBody)
                 .build();
 
+        // Build request
         Request request = new Request.Builder()
                 .url(URL)
                 .post(requestBody)
                 .build();
 
+        // Async call
         client.newCall(request).enqueue(new Callback() {
-
             @Override
             public void onFailure(Call call, IOException e) {
                 runOnUiThread(() -> {
@@ -261,40 +278,51 @@ public class SignUp extends AppCompatActivity {
                     Toast.makeText(SignUp.this,
                             "Upload failed: " + e.getMessage(),
                             Toast.LENGTH_LONG).show();
+                    Log.e("SignupError", "onFailure: " + e.getMessage(), e);
                 });
             }
 
             @Override
             public void onResponse(Call call, Response response) throws IOException {
                 String res = response.body().string();
+                Log.d("SignupResponse", res); // Log the response for debugging
 
                 runOnUiThread(() -> {
                     progressDialog.dismiss();
+
                     try {
+                        if (!response.isSuccessful()) {
+                            Toast.makeText(SignUp.this,
+                                    "Server Error: " + response.code(),
+                                    Toast.LENGTH_LONG).show();
+                            return;
+                        }
+
                         JSONObject json = new JSONObject(res);
 
-                        if (json.getBoolean("status")) {
+                        if (json.has("status") && json.getBoolean("status")) {
                             Toast.makeText(SignUp.this,
                                     "Signup Successful",
                                     Toast.LENGTH_LONG).show();
 
                             startActivity(new Intent(SignUp.this, SignIn.class));
                             finish();
-
                         } else {
-                            Toast.makeText(SignUp.this,
-                                    json.getString("message"),
-                                    Toast.LENGTH_LONG).show();
+                            String message = json.has("message") ? json.getString("message") : "Unknown error";
+                            Toast.makeText(SignUp.this, message, Toast.LENGTH_LONG).show();
                         }
+
                     } catch (Exception e) {
                         Toast.makeText(SignUp.this,
                                 "Invalid server response",
                                 Toast.LENGTH_LONG).show();
+                        Log.e("SignupError", "JSON parsing error", e);
                     }
                 });
             }
         });
     }
+
 
 
 }

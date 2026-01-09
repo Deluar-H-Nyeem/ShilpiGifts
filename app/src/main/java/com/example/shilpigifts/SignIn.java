@@ -7,6 +7,7 @@ import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.View;
@@ -39,7 +40,7 @@ public class SignIn extends AppCompatActivity {
     private EditText phoneNo, password;
     private ProgressDialog progressDialog;
 
-    private static final String LOGIN_URL = "https://shilpigifts.com/app/api-v1/login.php"; // 🔥 change domain
+    private static final String LOGIN_URL = "https://greentechexim.com/app/api-v1/login.php"; // 🔥 change domain
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -114,10 +115,11 @@ public class SignIn extends AppCompatActivity {
         progressDialog.show();
 
         OkHttpClient client = new OkHttpClient();
-
+        String deviceId = Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID);
         RequestBody body = new FormBody.Builder()
                 .add("login", login)
                 .add("password", pass)
+                .add("deviceId", deviceId)
                 .build();
 
         Request request = new Request.Builder()

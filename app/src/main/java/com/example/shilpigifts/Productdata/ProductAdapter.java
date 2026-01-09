@@ -48,6 +48,11 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
                 .diskCacheStrategy(DiskCacheStrategy.ALL) // cache original + resized image
                 .into(holder.imgProduct);
 
+        if (p.stock.endsWith("out of Stock")){
+            holder.viewProduct.setEnabled(false);
+            holder.txtStock.setTextColor(context.getResources().getColor(R.color.red));
+          
+        }
 
         holder.viewProduct.setOnClickListener(new View.OnClickListener() {
             @Override

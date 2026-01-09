@@ -87,7 +87,7 @@ public class ProductDetails extends AppCompatActivity {
         });
 
         sendDeails.setOnClickListener(v -> {
-            String url = "https://app.shilpigifts.com/product?id=" + id;
+            String url = "https://greentechexim.com/product.php?id=" + id;
             Intent shareIntent = new Intent(Intent.ACTION_SEND);
             shareIntent.setType("text/plain");
             shareIntent.putExtra(Intent.EXTRA_TEXT, url);

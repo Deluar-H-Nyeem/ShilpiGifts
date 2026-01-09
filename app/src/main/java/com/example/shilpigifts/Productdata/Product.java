@@ -1,9 +1,12 @@
 package com.example.shilpigifts.Productdata;
 
-public class Product {
-    public String id, name, model, price, stock, category_name, image_url;
+import java.io.Serializable;
 
-    public Product(String id, String name, String model, String price, String stock, String category_name, String image_url) {
+public class Product implements Serializable {
+    public String id, name, model, price, stock, category_name, image_url, category_image;
+
+    public Product(String id, String name, String model, String price, String stock,
+                   String category_name, String image_url, String category_image) {
         this.id = id;
         this.name = name;
         this.model = model;
@@ -11,6 +14,7 @@ public class Product {
         this.stock = stock;
         this.category_name = category_name;
         this.image_url = image_url;
+        this.category_image = category_image;
     }
 
     public String getId() {
