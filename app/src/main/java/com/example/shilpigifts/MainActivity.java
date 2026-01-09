@@ -1,6 +1,7 @@
 package com.example.shilpigifts;
 
 import android.app.AlertDialog;
+import android.app.ProgressDialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
@@ -87,20 +88,28 @@ public class MainActivity extends AppCompatActivity
         if (prefs.getBoolean("isLogin", false)) {
             int userId = prefs.getInt("id", 0);
             String username = prefs.getString("username", "");
+            progressDialog = new ProgressDialog(this);
+            progressDialog.setMessage("Loading user data...");
+            progressDialog.setCancelable(false);
             get_user_data(userId);
 
         }
 
 
     }
+    private ProgressDialog progressDialog;
 
     private void get_user_data(int userId) {
 
-
+        // 🔥 SHOW progress dialog
+        runOnUiThread(() -> {
+            if (!progressDialog.isShowing()) {
+                progressDialog.show();
+            }
+        });
 
         OkHttpClient client = new OkHttpClient();
 
-        // 🔥 Prepare request body
         RequestBody body = new MultipartBody.Builder()
                 .setType(MultipartBody.FORM)
                 .addFormDataPart("id", String.valueOf(userId))
@@ -111,22 +120,34 @@ public class MainActivity extends AppCompatActivity
                 .post(body)
                 .build();
 
-        // 🔥 Async call
         client.newCall(request).enqueue(new Callback() {
 
             @Override
             public void onFailure(Call call, IOException e) {
                 runOnUiThread(() -> {
 
-                    Toast.makeText(MainActivity.this, "Network Error: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                    // 🔥 HIDE progress dialog
+                    if (progressDialog.isShowing()) {
+                        progressDialog.dismiss();
+                    }
+
+                    Toast.makeText(MainActivity.this,
+                            "Network Error: " + e.getMessage(),
+                            Toast.LENGTH_LONG).show();
                 });
             }
 
             @Override
             public void onResponse(Call call, Response response) throws IOException {
+
                 String res = response.body().string();
 
                 runOnUiThread(() -> {
+
+                    // 🔥 HIDE progress dialog
+                    if (progressDialog.isShowing()) {
+                        progressDialog.dismiss();
+                    }
 
                     try {
                         JSONObject json = new JSONObject(res);
@@ -135,7 +156,6 @@ public class MainActivity extends AppCompatActivity
 
                             JSONObject user = json.getJSONObject("user");
 
-                            // 🔥 Save data in SharedPreferences
                             SharedPreferences prefs = getSharedPreferences("USER_DATA", MODE_PRIVATE);
                             SharedPreferences.Editor editor = prefs.edit();
 
@@ -147,16 +167,14 @@ public class MainActivity extends AppCompatActivity
                             editor.putString("status", user.getString("status"));
                             editor.putString("meta", user.getJSONObject("meta").toString());
 
-                            // Save other data as JSON strings
                             editor.putString("products", json.getJSONArray("products").toString());
                             editor.putString("settings", json.getJSONObject("settings").toString());
                             editor.putString("contacts", json.getJSONArray("contacts").toString());
 
                             editor.apply();
 
-
                             try {
-                                JSONObject meta = new JSONObject(user.getJSONObject("meta").toString());
+                                JSONObject meta = user.getJSONObject("meta");
 
                                 String name = meta.optString("name", "");
                                 String phone = meta.optString("number", "");
@@ -178,7 +196,10 @@ public class MainActivity extends AppCompatActivity
 
                             loadFragment(new HomeFragment());
                             navigationView.setCheckedItem(R.id.nav_home);
-                            Toast.makeText(MainActivity.this, "User data fetched", Toast.LENGTH_SHORT).show();
+
+                            Toast.makeText(MainActivity.this,
+                                    "User data fetched",
+                                    Toast.LENGTH_SHORT).show();
 
                         } else {
                             showAlertDialog("Error", json.getString("message"));

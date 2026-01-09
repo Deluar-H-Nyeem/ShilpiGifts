@@ -47,7 +47,7 @@ public class ContactUsFragment extends Fragment {
     try {
         SharedPreferences preferences=getActivity().getSharedPreferences("USER_DATA", MODE_PRIVATE);
 
-        String contackData= preferences.getString("contack", "{}");
+        String contackData= preferences.getString("contacts", "{}");
 
         List<Contact>list=new ArrayList<>();
         JSONArray contackObj=new JSONArray(contackData);
