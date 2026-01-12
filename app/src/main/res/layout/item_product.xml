@@ -17,11 +17,12 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
         <ImageView
-            android:layout_margin="@dimen/_10sdp"
+            android:layout_margin="@dimen/_5sdp"
             android:src="@drawable/trophy_demo"
             android:id="@+id/imgProduct"
-            android:layout_width="@dimen/_90sdp"
-            android:layout_height="@dimen/_120sdp">
+            android:scaleType="centerInside"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_150sdp">
 
         </ImageView>
 
@@ -64,6 +65,7 @@
         <androidx.appcompat.widget.AppCompatButton
             android:text="View Product"
             android:textAllCaps="false"
+            android:visibility="gone"
             android:id="@+id/viewProduct"
             android:textColor="@color/white"
             android:fontFamily="@font/poppins_bold"

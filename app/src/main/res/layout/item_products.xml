@@ -15,10 +15,10 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
         <ImageView
-            android:layout_margin="@dimen/_10sdp"
+            android:layout_margin="@dimen/_5sdp"
             android:src="@drawable/trophy_demo"
-            android:layout_width="@dimen/_80sdp"
-            android:layout_height="@dimen/_90sdp">
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_150sdp">
 
         </ImageView>
 
@@ -59,6 +59,7 @@
             android:text="View Product"
             android:textAllCaps="false"
             android:textColor="@color/white"
+            android:visibility="gone"
             android:fontFamily="@font/poppins_bold"
             android:textSize="@dimen/_10sdp"
             android:background="@drawable/bottom_curve_blue_button"

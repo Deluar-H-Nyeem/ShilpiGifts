@@ -29,9 +29,11 @@
             android:name=".ProductDetails"
             android:exported="false" />
         <activity
+            android:windowSoftInputMode="adjustPan"
             android:name=".SignUp"
             android:exported="false" />
         <activity
+            android:windowSoftInputMode="adjustPan"
             android:name=".SignIn"
             android:exported="true">
             <intent-filter>

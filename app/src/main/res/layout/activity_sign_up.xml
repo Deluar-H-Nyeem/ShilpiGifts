@@ -1,24 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:background="@color/dark_blue"
+    android:gravity="center"
     android:layout_height="match_parent"
     tools:context=".SignUp">
 
-    <ScrollView
-        android:layout_marginTop="@dimen/_30sdp"
+    <androidx.core.widget.NestedScrollView
+
         android:scrollbarSize="0dp"
-        android:layout_centerInParent="true"
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
         <LinearLayout
             android:padding="@dimen/_10sdp"
             android:orientation="vertical"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+            android:layout_height="match_parent">
 
             <TextView
                 android:textColor="@color/light_green"
@@ -150,7 +150,7 @@
                 <EditText
                     android:layout_marginTop="@dimen/_5sdp"
                     android:drawableTint="@color/light_green"
-                    android:hint="Set a password"
+                    android:hint="Set Pin"
                     android:fontFamily="@font/poppins"
                     android:textSize="@dimen/_10sdp"
                     android:id="@+id/edPasword"
@@ -168,7 +168,7 @@
                 <EditText
                     android:layout_marginTop="@dimen/_5sdp"
                     android:drawableTint="@color/light_green"
-                    android:hint="Confirm password"
+                    android:hint="Confirm Pin"
                     android:fontFamily="@font/poppins"
                     android:textSize="@dimen/_10sdp"
                     android:id="@+id/edconfrimPassword"
@@ -232,6 +232,6 @@
 
         </LinearLayout>
 
-    </ScrollView>
+    </androidx.core.widget.NestedScrollView>
 
-</RelativeLayout>
+</LinearLayout>
