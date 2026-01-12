@@ -7,7 +7,6 @@ import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
@@ -25,7 +24,6 @@ import com.bumptech.glide.Glide;
 import com.example.shilpigifts.mainfragments.ContactUsFragment;
 import com.example.shilpigifts.mainfragments.HomeFragment;
 import com.example.shilpigifts.mainfragments.PrivacyPolicyFragment;
-import com.example.shilpigifts.mainfragments.ShareAppFragment;
 import com.google.android.material.navigation.NavigationView;
 
 import org.json.JSONObject;
@@ -34,15 +32,13 @@ import java.io.IOException;
 
 import okhttp3.Call;
 import okhttp3.Callback;
-import okhttp3.MediaType;
 import okhttp3.MultipartBody;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.RequestBody;
 import okhttp3.Response;
 
-public class MainActivity extends AppCompatActivity
-        implements NavigationView.OnNavigationItemSelectedListener {
+public class MainActivity extends AppCompatActivity implements NavigationView.OnNavigationItemSelectedListener {
 
     DrawerLayout drawerLayout;
     NavigationView navigationView;

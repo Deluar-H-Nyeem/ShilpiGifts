@@ -10,6 +10,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.widget.AppCompatButton;
+import androidx.cardview.widget.CardView;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
@@ -53,6 +54,20 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
             holder.txtStock.setTextColor(context.getResources().getColor(R.color.red));
           
         }
+        holder.go_product_details.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                Intent intent = new Intent(context, ProductDetails.class);
+                intent.putExtra("id", p.id);
+                intent.putExtra("name", p.name);
+                intent.putExtra("model", p.model);
+                intent.putExtra("price", p.price);
+                intent.putExtra("stock", p.stock);
+                intent.putExtra("category_name", p.category_name);
+                intent.putExtra("image_url", p.image_url);
+                context.startActivity(intent);
+            }
+        });
 
         holder.viewProduct.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -84,6 +99,8 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
 
         AppCompatButton viewProduct;
 
+        private CardView go_product_details;
+
 
         public ProductViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -91,6 +108,7 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
             txtPrice = itemView.findViewById(R.id.txtPrice);
             txtStock = itemView.findViewById(R.id.txtStock);
             viewProduct = itemView.findViewById(R.id.viewProduct);
+            go_product_details = itemView.findViewById(R.id.go_product_details);
         }
     }
 }
